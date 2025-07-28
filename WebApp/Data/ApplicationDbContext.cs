@@ -12,5 +12,10 @@ namespace WebApp.Data
 
 
         public DbSet<Doctor> Doctors { get; set; } // Non-nullable property
+
+
+        public DbSet<AnalysisRequest> AnalysisRequests { get; set; }
+
+
     }
 }
