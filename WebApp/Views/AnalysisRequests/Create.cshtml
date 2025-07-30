@@ -2,29 +2,42 @@
 
 @{
     ViewData["Title"] = "Demande d'analyse";
+    var patients = ViewData["Patients"] as List<WebApp.Models.Patient> ?? new List<WebApp.Models.Patient>();
+    var doctors = ViewData["Doctors"] as List<WebApp.Models.Doctor> ?? new List<WebApp.Models.Doctor>();
 }
 
 <h2>Nouvelle demande d'analyse</h2>
 
 <form asp-action="Create" method="post">
-    <div class="form-group">
-        <label>Patient</label>
-        <select asp-for="PatientId" class="form-control" asp-items="@(new SelectList(ViewData["Patients"] as List<WebApp.Models.Patient>, "Id", "FullName"))">
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="form-group mb-3">
+        <label asp-for="PatientId" class="form-label"></label>
+        <select asp-for="PatientId" class="form-select" asp-items="@(new SelectList(patients, "Id", "FullName"))">
             <option value="">-- Choisir un patient --</option>
         </select>
+        <span asp-validation-for="PatientId" class="text-danger"></span>
     </div>
 
-    <div class="form-group mt-2">
-        <label>Médecin</label>
-        <select asp-for="DoctorId" class="form-control" asp-items="@(new SelectList(ViewData["Doctors"] as List<WebApp.Models.Doctor>, "Id", "FullName"))">
+    <div class="form-group mb-3">
+        <label asp-for="DoctorId" class="form-label"></label>
+        <select asp-for="DoctorId" class="form-select" asp-items="@(new SelectList(doctors, "Id", "FullName"))">
             <option value="">-- Choisir un médecin --</option>
         </select>
+        <span asp-validation-for="DoctorId" class="text-danger"></span>
     </div>
 
-    <div class="form-group mt-2">
-        <label>Description de la demande</label>
-        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <div class="form-group mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
     </div>
 
-    <button type="submit" class="btn btn-primary mt-3">Envoyer la demande</button>
+    <button type="submit" class="btn btn-primary">Envoyer la demande</button>
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

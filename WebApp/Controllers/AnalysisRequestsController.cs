@@ -1,49 +1,104 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Threading.Tasks;
 using WebApp.Data;
 using WebApp.Models;
 using System.Linq;
-using Microsoft.AspNetCore.Authorization;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace WebApp.Controllers
+[Authorize]
+public class AnalysisRequestsController : Controller
 {
-    [Authorize]
-    public class AnalysisRequestsController : Controller
+    private readonly ApplicationDbContext _context;
+
+    public AnalysisRequestsController(ApplicationDbContext context)
     {
-        private readonly ApplicationDbContext _context;
+        _context = context;
+    }
 
-        public AnalysisRequestsController(ApplicationDbContext context)
+    // GET: AnalysisRequests
+    public async Task<IActionResult> Index()
+    {
+        var requests = await _context.AnalysisRequests
+            .Include(a => a.Patient)
+            .Include(a => a.Doctor)
+            .ToListAsync();
+        return View(requests);
+    }
+
+    // GET: AnalysisRequests/Create
+    public IActionResult Create()
+    {
+        ViewData["Patients"] = _context.Patients.ToList();
+        ViewData["Doctors"] = _context.Doctors.ToList();
+        return View();
+    }
+
+    // POST: AnalysisRequests/Create
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("Code,PatientId,DoctorId,Description,Status")] AnalysisRequest analysisRequest)
+    {
+        if (ModelState.IsValid)
         {
-            _context = context;
+            analysisRequest.RequestDate = DateTime.Now;
+            _context.AnalysisRequests.Add(analysisRequest);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "La demande d'analyse a été envoyée avec succès.";
+            return RedirectToAction("Index", "AnalysisRequests");
+
         }
 
-        // GET: AnalysisRequests/Create
-        public async Task<IActionResult> Create()
+        // Si échec, recharger les listes pour la vue
+        ViewData["Patients"] = _context.Patients.ToList();
+        ViewData["Doctors"] = _context.Doctors.ToList();
+        return View(analysisRequest);
+    }
+
+    // GET: AnalysisRequests/Details/5
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var request = await _context.AnalysisRequests
+            .Include(a => a.Patient)
+            .Include(a => a.Doctor)
+            .FirstOrDefaultAsync(m => m.Id == id);
+
+        if (request == null) return NotFound();
+
+        return View(request);
+    }
+
+    // GET: AnalysisRequests/Delete/5
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var request = await _context.AnalysisRequests
+            .Include(a => a.Patient)
+            .Include(a => a.Doctor)
+            .FirstOrDefaultAsync(m => m.Id == id);
+
+        if (request == null) return NotFound();
+
+        return View(request);
+    }
+
+    // POST: AnalysisRequests/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var request = await _context.AnalysisRequests.FindAsync(id);
+        if (request != null)
         {
-            // Pour la liste déroulante des patients et docteurs
-            ViewData["Patients"] = await _context.Patients.ToListAsync();
-            ViewData["Doctors"] = await _context.Doctors.ToListAsync();
-            return View();
+            _context.AnalysisRequests.Remove(request);
+            await _context.SaveChangesAsync();
         }
 
-        // POST: AnalysisRequests/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(AnalysisRequest analysisRequest)
-        {
-            if (ModelState.IsValid)
-            {
-               analysisRequest.Status = (int)EnumStatusAnalysisRequest.Pending; // Par défaut, l'état est "En attente"
-                await _context.AddAsync(analysisRequest);
-                await _context.SaveChangesAsync();
-                return RedirectToAction("Index", "Home");  // Ou une autre page de confirmation
-            }
-
-            // En cas d'erreur, recharger les listes
-            ViewData["Patients"] = await _context.Patients.ToListAsync();
-            ViewData["Doctors"] = await _context.Doctors.ToListAsync();
-            return View(analysisRequest);
-        }
+        return RedirectToAction(nameof(Index));
     }
 }
