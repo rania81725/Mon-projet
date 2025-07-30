@@ -2,22 +2,32 @@
 using WebApp.Models;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
+using WebApp.Data;
+using WebApp.Migrations;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApp.Controllers
 {
+    [Authorize]
     public class DoctorsController : Controller
+      
     {
-        private static List<Doctor> _doctors = new();
-        private static int _nextId = 1;
-
-        public IActionResult Index()
+        private readonly ApplicationDbContext _context;
+        public DoctorsController(ApplicationDbContext context)
         {
-            return View(_doctors);
+            _context = context;
+        }
+        public async Task<IActionResult> Index()
+        {
+            var doctors = await _context.Doctors.ToListAsync();
+
+            return View(doctors);
         }
 
-        public IActionResult Details(int id)
+        public async Task<IActionResult> Details(int id)
         {
-            var doctor = _doctors.FirstOrDefault(d => d.Id == id);
+            var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.Id == id);
             if (doctor == null)
                 return NotFound();
             return View(doctor);
@@ -30,12 +40,14 @@ namespace WebApp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(Doctor doctor)
+        public async Task<IActionResult> Create(Doctor doctor)
         {
             if (ModelState.IsValid)
             {
-                doctor.Id = _nextId++;
-                _doctors.Add(doctor);
+                
+                await _context.Doctors.AddAsync(doctor);
+                await _context.SaveChangesAsync();
+
                 // Optionally, you could save to a database here
                 TempData["SuccessMessage"] = "Doctor created successfully!";
                 ModelState.Clear(); // Clear the model state to allow for new entry
@@ -46,9 +58,9 @@ namespace WebApp.Controllers
             return View(doctor);
         }
 
-        public IActionResult Edit(int id)
+        public async Task<IActionResult> Edit(int id)
         {
-            var doctor = _doctors.FirstOrDefault(d => d.Id == id);
+            var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.Id == id);
             if (doctor == null)
                 return NotFound();
             return View(doctor);
@@ -56,11 +68,11 @@ namespace WebApp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(Doctor doctor)
+        public async Task<IActionResult> Edit(Doctor doctor)
         {
             if (ModelState.IsValid)
             {
-                var existing = _doctors.FirstOrDefault(d => d.Id == doctor.Id);
+                var existing = await _context.Doctors.FirstOrDefaultAsync(d => d.Id == doctor.Id);
                 if (existing == null)
                     return NotFound();
 
@@ -68,19 +80,21 @@ namespace WebApp.Controllers
                 existing.Email = doctor.Email;
                 existing.PhoneNumber = doctor.PhoneNumber;
                 existing.Specialty = doctor.Specialty;
+                await _context.SaveChangesAsync();
 
                 return RedirectToAction("Index");
             }
             return View(doctor);
         }
 
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var doctor = _doctors.FirstOrDefault(d => d.Id == id);
+            var doctor = await _context.Doctors.FirstOrDefaultAsync(d => d.Id == id);
             if (doctor == null)
                 return NotFound();
 
-            _doctors.Remove(doctor);
+            _context.Doctors.Remove(doctor);
+            await _context.SaveChangesAsync();
             return RedirectToAction("Index");
         }
     }

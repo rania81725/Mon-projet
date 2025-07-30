@@ -24,6 +24,6 @@ namespace WebApp.Models
 
         public DateTime RequestDate { get; set; } = DateTime.Now;
 
-        public string Status { get; set; } = "En attente"; // Ex: En attente, Validé, Refusé
+        public int Status { get; set; } // Ex: En attente, Validé, Refusé
     }
 }

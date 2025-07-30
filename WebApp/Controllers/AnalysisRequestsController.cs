@@ -4,9 +4,11 @@ using System.Threading.Tasks;
 using WebApp.Data;
 using WebApp.Models;
 using System.Linq;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApp.Controllers
 {
+    [Authorize]
     public class AnalysisRequestsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -32,7 +34,8 @@ namespace WebApp.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(analysisRequest);
+               analysisRequest.Status = (int)EnumStatusAnalysisRequest.Pending; // Par défaut, l'état est "En attente"
+                await _context.AddAsync(analysisRequest);
                 await _context.SaveChangesAsync();
                 return RedirectToAction("Index", "Home");  // Ou une autre page de confirmation
             }
