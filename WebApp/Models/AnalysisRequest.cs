@@ -6,6 +6,7 @@ namespace WebApp.Models
 {
     public class AnalysisRequest
     {
+        public String Code { get; set; } // Ex: Code d'analyse unique, peut être généré automatiquement
         [Key]
         public int Id { get; set; }
 
