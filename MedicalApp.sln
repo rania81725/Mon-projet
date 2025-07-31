@@ -4,6 +4,8 @@ VisualStudioVersion = 17.6.33424.131
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebApp", "WebApp\WebApp.csproj", "{BD9E666F-8023-4B4D-9DBD-8B8EFD20C5D6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebApi", "WebApi\WebApi.csproj", "{84654135-17C8-4064-BD2E-B9301E80C1E9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -14,6 +16,10 @@ Global
 		{BD9E666F-8023-4B4D-9DBD-8B8EFD20C5D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BD9E666F-8023-4B4D-9DBD-8B8EFD20C5D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BD9E666F-8023-4B4D-9DBD-8B8EFD20C5D6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{84654135-17C8-4064-BD2E-B9301E80C1E9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{84654135-17C8-4064-BD2E-B9301E80C1E9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{84654135-17C8-4064-BD2E-B9301E80C1E9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{84654135-17C8-4064-BD2E-B9301E80C1E9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
