@@ -1,4 +1,4 @@
-﻿@model WebApp.Models.AnalysisRequest
+﻿@model WebApp.Models.AnalysisRequestViewModel
 
 @{
     ViewData["Title"] = "Nouvelle Demande d'Analyse";
@@ -15,6 +15,16 @@
         </div>
         <div class="card-body">
             <form asp-action="Create" method="post" novalidate>
+                <div class="mb-3">
+                    <label asp-for="Code" class="form-label">Code demande</label>
+                    <input asp-for="Code" class="form-control" />
+                    <span asp-validation-for="Code" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="RequestDate" class="form-label">Date demande</label>
+                    <input asp-for="RequestDate" type="date" class="form-control" />
+                    <span asp-validation-for="RequestDate" class="text-danger"></span>
+                </div>
                 <div class="mb-3">
                     <label asp-for="PatientId" class="form-label">Patient</label>
                     <select asp-for="PatientId" class="form-select" asp-items="@(new SelectList(patients, "Id", "FullName"))" required>
@@ -33,7 +43,7 @@
 
                 <div class="mb-3">
                     <label asp-for="Description" class="form-label">Description de l’analyse</label>
-                    <textarea asp-for="Description" class="form-control" rows="3" required></textarea>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
                     <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
 

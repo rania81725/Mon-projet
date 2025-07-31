@@ -40,12 +40,20 @@ public class AnalysisRequestsController : Controller
     // POST: AnalysisRequests/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Code,PatientId,DoctorId,Description,Status")] AnalysisRequest analysisRequest)
+    public async Task<IActionResult> Create([Bind("Code,PatientId,DoctorId,Description,Status")] AnalysisRequestViewModel analysisRequest)
     {
         if (ModelState.IsValid)
         {
             analysisRequest.RequestDate = DateTime.Now;
-            _context.AnalysisRequests.Add(analysisRequest);
+            _context.AnalysisRequests.Add(new AnalysisRequest
+            {
+                DoctorId = analysisRequest.DoctorId,
+                PatientId = analysisRequest.PatientId,
+                Code = analysisRequest.Code,
+                Description = analysisRequest.Description,
+                RequestDate = analysisRequest.RequestDate,
+                Status = analysisRequest.Status
+            });
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] = "La demande d'analyse a été envoyée avec succès.";

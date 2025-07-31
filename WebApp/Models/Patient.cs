@@ -17,5 +17,7 @@ namespace WebApp.Models
 
         [DataType(DataType.Date)]
         public DateTime BirthDate { get; set; }
+        public virtual ICollection<AnalysisRequest> AnalysisRequests { get; set; } = new List<AnalysisRequest>();
+
     }
 }

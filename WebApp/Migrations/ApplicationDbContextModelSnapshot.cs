@@ -30,8 +30,11 @@ namespace WebApp.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
 
-                    b.Property<string>("Description")
+                    b.Property<string>("Code")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("DoctorId")
@@ -149,13 +152,13 @@ namespace WebApp.Migrations
             modelBuilder.Entity("WebApp.Models.AnalysisRequest", b =>
                 {
                     b.HasOne("WebApp.Models.Doctor", "Doctor")
-                        .WithMany()
+                        .WithMany("AnalysisRequests")
                         .HasForeignKey("DoctorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("WebApp.Models.Patient", "Patient")
-                        .WithMany()
+                        .WithMany("AnalysisRequests")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -163,6 +166,16 @@ namespace WebApp.Migrations
                     b.Navigation("Doctor");
 
                     b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("WebApp.Models.Doctor", b =>
+                {
+                    b.Navigation("AnalysisRequests");
+                });
+
+            modelBuilder.Entity("WebApp.Models.Patient", b =>
+                {
+                    b.Navigation("AnalysisRequests");
                 });
 #pragma warning restore 612, 618
         }
