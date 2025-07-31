@@ -21,11 +21,13 @@ public class AnalysisRequestsController : Controller
     public async Task<IActionResult> Index()
     {
         var requests = await _context.AnalysisRequests
-            .Include(a => a.Patient)
-            .Include(a => a.Doctor)
+            .Include(r => r.Patient)
+            .Include(r => r.Doctor)
             .ToListAsync();
+
         return View(requests);
     }
+
 
     // GET: AnalysisRequests/Create
     public IActionResult Create()
